@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard 🐱</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Ambient living background -->
+  <div id="ambient-bg" aria-hidden="true"></div>
+
+  <div id="app">
+
+    <!-- Top bar -->
+    <header id="top-bar">
+      <div class="top-bar-brand">my<span>dashboard</span> 🐱</div>
+      <button class="theme-toggle" id="theme-toggle">🌙 Dark</button>
+    </header>
+
+    <!-- Bento grid -->
+    <main class="bento-grid">
+
+      <!-- Clock — hero widget -->
+      <section id="widget-clock" class="card" aria-label="Clock"></section>
+
+      <!-- Todo List -->
+      <section id="widget-todo" class="card" aria-label="To-Do List"></section>
+
+      <!-- Weather -->
+      <section id="widget-weather" class="card" aria-label="Weather"></section>
+
+      <!-- Daily Quote -->
+      <section id="widget-quote" class="card" aria-label="Daily Quote"></section>
+
+      <!-- Pomodoro Timer -->
+      <section id="widget-pomodoro" class="card" aria-label="Pomodoro Timer"></section>
+
+      <!-- Quick Links -->
+      <section id="widget-links" class="card" aria-label="Quick Links"></section>
+
+    </main>
+  </div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,928 @@
+/* ============================================================
+   Personal Dashboard — Main Stylesheet
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap');
+
+/* ── Custom Properties ──────────────────────────────────────── */
+
+:root {
+  /* Dark mode (default) */
+  --bg:               #0F0E17;
+  --card-bg:          rgba(255, 255, 255, 0.05);
+  --card-border:      rgba(255, 255, 255, 0.08);
+  --text-primary:     #FFFFFE;
+  --text-secondary:   #A7A9BE;
+  --accent:           #FF7A2F;
+  --accent-warm:      #FFB347;
+  --success:          #2CB67D;
+  --danger:           #e05c5c;
+  --card-shadow:      0 4px 24px rgba(0, 0, 0, 0.35);
+
+  /* Ambient gradient */
+  --grad-top:    #0F0E17;
+  --grad-bottom: #1a1030;
+
+  /* Transitions */
+  --transition-bg: background 3s ease, --grad-top 3s ease, --grad-bottom 3s ease;
+}
+
+[data-theme="light"] {
+  --bg:             #FAF8F5;
+  --card-bg:        rgba(255, 255, 255, 0.7);
+  --card-border:    rgba(0, 0, 0, 0.06);
+  --text-primary:   #0F0E17;
+  --text-secondary: #6B6B7B;
+  --card-shadow:    0 4px 24px rgba(0, 0, 0, 0.08);
+  --grad-top:       #dce8f5;
+  --grad-bottom:    #f5f0ea;
+}
+
+/* ── Reset & Base ───────────────────────────────────────────── */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  color: var(--text-primary);
+  min-height: 100vh;
+  background: var(--bg);
+  transition: color 0.3s ease;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ── Ambient Background ─────────────────────────────────────── */
+
+#ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(160deg, var(--grad-top) 0%, var(--grad-bottom) 100%);
+  transition: background 8s ease;
+  pointer-events: none;
+}
+
+/* ── Layout Wrapper ─────────────────────────────────────────── */
+
+#app {
+  position: relative;
+  z-index: 1;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px 20px;
+}
+
+/* ── Header Bar ─────────────────────────────────────────────── */
+
+#top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.top-bar-brand {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: 0.02em;
+}
+
+.top-bar-brand span {
+  color: var(--accent);
+}
+
+.theme-toggle {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  color: var(--text-primary);
+  border-radius: 50px;
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.theme-toggle:hover {
+  background: rgba(255, 122, 47, 0.15);
+  border-color: var(--accent);
+}
+
+/* ── Bento Grid ─────────────────────────────────────────────── */
+
+.bento-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: auto;
+  gap: 16px;
+  grid-template-areas:
+    "clock  todo   weather"
+    "clock  todo   quote"
+    "clock  pomo   links";
+}
+
+/* ── Card Base ──────────────────────────────────────────────── */
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 20px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: var(--card-shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  overflow: hidden;
+  position: relative;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+}
+
+/* Grid placements */
+#widget-clock   { grid-area: clock;   min-height: 380px; }
+#widget-todo    { grid-area: todo;    display: flex; flex-direction: column; }
+#widget-weather { grid-area: weather; }
+#widget-quote   { grid-area: quote;   }
+#widget-pomodoro{ grid-area: pomo;    }
+#widget-links   { grid-area: links;   }
+
+/* ── Widget Header ──────────────────────────────────────────── */
+
+.widget-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.widget-icon {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.widget-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  flex: 1;
+}
+
+/* ── Spinner ─────────────────────────────────────────────────── */
+
+.spinner {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--card-border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  margin: 20px auto;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ================================================================
+   CLOCK WIDGET
+   ================================================================ */
+
+.clock-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.clock-face {
+  width: min(200px, 85%);
+  height: auto;
+}
+
+/* SVG elements */
+.clock-ring {
+  fill: none;
+  stroke: var(--card-border);
+  stroke-width: 1.5;
+}
+
+.clock-tick {
+  stroke: var(--text-secondary);
+  stroke-width: 1;
+  opacity: 0.4;
+}
+
+.clock-tick--hour {
+  stroke: var(--text-secondary);
+  stroke-width: 2;
+  opacity: 0.7;
+}
+
+.clock-hand {
+  stroke-width: 3;
+  stroke: var(--text-primary);
+  fill: none;
+}
+
+.clock-hand--hour {
+  stroke-width: 4;
+  stroke: var(--text-primary);
+}
+
+.clock-hand--minute {
+  stroke-width: 2.5;
+  stroke: var(--text-primary);
+}
+
+.clock-hand--second {
+  stroke-width: 1.5;
+  stroke: var(--accent);
+}
+
+.clock-center {
+  fill: var(--accent);
+}
+
+.clock-digital {
+  font-size: 2.8rem;
+  font-weight: 200;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-date {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  font-weight: 400;
+  text-align: center;
+}
+
+/* ================================================================
+   WEATHER WIDGET
+   ================================================================ */
+
+.weather-loading, .weather-error {
+  text-align: center;
+  padding: 16px 0;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.weather-current {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.weather-temp {
+  font-size: 2.6rem;
+  font-weight: 300;
+  line-height: 1;
+  color: var(--text-primary);
+}
+
+.weather-desc {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+.weather-meta {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.weather-forecast {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--card-border);
+}
+
+.forecast-day {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+}
+
+.forecast-name {
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.forecast-icon {
+  font-size: 1.3rem;
+}
+
+.forecast-temp {
+  display: flex;
+  gap: 4px;
+}
+
+.forecast-hi {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.forecast-lo {
+  color: var(--text-secondary);
+}
+
+.btn-retry {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 16px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: opacity 0.2s;
+}
+
+.btn-retry:hover { opacity: 0.85; }
+
+/* ================================================================
+   TODO WIDGET
+   ================================================================ */
+
+.todo-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.todo-input {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.todo-input::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.7;
+}
+
+.todo-input:focus {
+  border-color: var(--accent);
+}
+
+.todo-add-btn {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  width: 36px;
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s;
+  flex-shrink: 0;
+}
+
+.todo-add-btn:hover  { opacity: 0.85; }
+.todo-add-btn:active { transform: scale(0.93); }
+
+.todo-list {
+  list-style: none;
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 300px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--card-border) transparent;
+}
+
+.todo-empty {
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  text-align: center;
+  padding: 20px 0;
+  font-style: italic;
+}
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  transition: background 0.2s;
+  position: relative;
+  overflow: visible;
+}
+
+.todo-item:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.todo-item--done .todo-text {
+  text-decoration: line-through;
+  color: var(--text-secondary);
+  opacity: 0.7;
+}
+
+.todo-item--done {
+  opacity: 0.8;
+}
+
+.todo-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--card-border);
+  background: transparent;
+  cursor: pointer;
+  color: var(--success);
+  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.todo-check:hover {
+  border-color: var(--success);
+}
+
+.todo-item--done .todo-check {
+  background: var(--success);
+  border-color: var(--success);
+  color: #fff;
+}
+
+.todo-text {
+  flex: 1;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.todo-delete {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 0.7rem;
+  opacity: 0;
+  transition: opacity 0.2s, color 0.2s;
+  padding: 4px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.todo-item:hover .todo-delete {
+  opacity: 1;
+}
+
+.todo-delete:hover {
+  color: var(--danger);
+}
+
+.todo-footer {
+  margin-top: 10px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-clear-done {
+  background: none;
+  border: 1px solid var(--card-border);
+  color: var(--text-secondary);
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.btn-clear-done:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* 🐾 paw print micro-delight */
+.todo-paw {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.3rem;
+  pointer-events: none;
+  animation: pawPop 0.65s ease forwards;
+}
+
+@keyframes pawPop {
+  0%   { opacity: 0; transform: translateY(-50%) scale(0.4); }
+  40%  { opacity: 1; transform: translateY(-50%) scale(1.2); }
+  70%  { opacity: 1; transform: translateY(-50%) scale(1.0); }
+  100% { opacity: 0; transform: translateY(-60%) scale(0.8); }
+}
+
+/* ================================================================
+   QUOTE WIDGET
+   ================================================================ */
+
+.quote-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: calc(100% - 40px);
+  gap: 12px;
+}
+
+.quote-text {
+  font-family: 'Lora', serif;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--text-primary);
+  font-style: italic;
+  border-left: 3px solid var(--accent);
+  padding-left: 14px;
+}
+
+.quote-attribution {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+  padding-left: 17px;
+}
+
+/* ================================================================
+   POMODORO WIDGET
+   ================================================================ */
+
+.pomo-sound-toggle {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  margin-left: auto;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+
+.pomo-sound-toggle:hover { opacity: 1; }
+
+.pomo-ring-wrap {
+  position: relative;
+  width: 130px;
+  height: 130px;
+  margin: 4px auto 8px;
+}
+
+.pomo-ring {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.pomo-ring-track {
+  fill: none;
+  stroke: var(--card-border);
+  stroke-width: 6;
+}
+
+.pomo-ring-fill {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 6;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s linear, stroke 0.4s ease;
+}
+
+@keyframes ringFlash {
+  0%   { opacity: 1; }
+  30%  { opacity: 0.2; }
+  60%  { opacity: 1; }
+  80%  { opacity: 0.2; }
+  100% { opacity: 1; }
+}
+
+.pomo-ring-flash {
+  animation: ringFlash 0.8s ease;
+}
+
+.pomo-time {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.pomo-mode {
+  text-align: center;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.pomo-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.pomo-btn {
+  border: none;
+  cursor: pointer;
+  border-radius: 50px;
+  font-family: inherit;
+  font-weight: 500;
+  transition: opacity 0.2s, transform 0.1s;
+}
+
+.pomo-btn:hover  { opacity: 0.85; }
+.pomo-btn:active { transform: scale(0.93); }
+
+.pomo-btn--main {
+  background: var(--accent);
+  color: #fff;
+  padding: 8px 28px;
+  font-size: 0.9rem;
+}
+
+.pomo-btn--reset,
+.pomo-btn--skip {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-secondary);
+  border: 1px solid var(--card-border);
+  width: 38px;
+  height: 38px;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pomo-sessions {
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.pomo-sessions-count {
+  color: var(--accent);
+  font-weight: 600;
+  margin-left: 4px;
+}
+
+/* ================================================================
+   QUICK LINKS WIDGET
+   ================================================================ */
+
+.links-edit-toggle {
+  margin-left: auto;
+  background: none;
+  border: 1px solid var(--card-border);
+  color: var(--text-secondary);
+  border-radius: 8px;
+  padding: 3px 10px;
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+  font-family: inherit;
+}
+
+.links-edit-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.links-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.links-item {
+  border-radius: 10px;
+  transition: background 0.15s;
+}
+
+.links-anchor {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  text-decoration: none;
+  color: var(--text-primary);
+  border-radius: 10px;
+  transition: background 0.15s;
+}
+
+.links-anchor:hover {
+  background: rgba(255, 122, 47, 0.1);
+  color: var(--accent);
+}
+
+.links-item--edit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 10px;
+}
+
+.links-favicon {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.links-favicon-placeholder {
+  font-size: 1rem;
+  width: 18px;
+  text-align: center;
+}
+
+.links-label {
+  font-size: 0.85rem;
+  flex: 1;
+}
+
+.links-delete {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 0.75rem;
+  padding: 4px 6px;
+  border-radius: 4px;
+  transition: color 0.2s;
+}
+
+.links-delete:hover { color: var(--danger); }
+
+.links-add-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--card-border);
+}
+
+.links-input {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  color: var(--text-primary);
+  font-family: inherit;
+  outline: none;
+  flex: 1;
+  min-width: 80px;
+  transition: border-color 0.2s;
+}
+
+.links-input:focus { border-color: var(--accent); }
+.links-input::placeholder { color: var(--text-secondary); opacity: 0.6; }
+
+.links-add-btn {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.links-add-btn:hover { opacity: 0.85; }
+
+/* ================================================================
+   RESPONSIVE
+   ================================================================ */
+
+@media (max-width: 900px) {
+  .bento-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "clock   clock"
+      "weather todo"
+      "quote   todo"
+      "pomo    links";
+  }
+
+  #widget-clock {
+    min-height: auto;
+  }
+
+  .clock-inner {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 8px;
+    gap: 16px;
+  }
+
+  .clock-face {
+    width: min(150px, 40vw);
+  }
+
+  .clock-digital {
+    font-size: 2rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .bento-grid {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "clock"
+      "weather"
+      "todo"
+      "pomo"
+      "quote"
+      "links";
+  }
+
+  #app {
+    padding: 16px 12px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .clock-digital {
+    font-size: 2.4rem;
+  }
+}
+
+/* ================================================================
+   SCROLLBAR STYLING
+   ================================================================ */
+
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--card-border);
+  border-radius: 4px;
+}
