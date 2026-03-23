@@ -40,11 +40,18 @@ A beautiful, warm, single-page Personal Dashboard web app. No framework, no back
 - A small `🐱` introduces the quote: *"Miko says..."*
 
 ### 5. Pomodoro Timer
-- 25/5 minute work/break cycles
+- Work/break cycles (default 25/5 min, user-configurable)
 - Start, pause, reset controls
 - Session count for the day tracked in localStorage (resets at midnight)
 - Visual ring progress indicator
 - Subtle sound cue on completion (optional, toggleable)
+
+#### Custom Work/Break Duration Settings
+- ⚙️ button in the widget header toggles an inline settings panel (no modal)
+- Panel has two number inputs: "Work (min)" and "Break (min)" (min=1, max=120)
+- "Save" button persists settings to `localStorage` key `pomodoro_settings` (`{workMins, breakMins}`)
+- On save: timer is paused if running, remaining time resets to new duration for current mode, ring resets to 0
+- On load: settings are read from localStorage; falls back to 25/5 defaults
 
 ### 6. Quick Links / Bookmarks
 - User-configurable list of links with icon + label

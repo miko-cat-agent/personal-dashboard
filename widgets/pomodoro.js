@@ -1,19 +1,29 @@
 /**
- * Pomodoro Timer — 25/5 cycles, ring progress, session count, optional sound.
+ * Pomodoro Timer — customisable work/break cycles, ring progress, session count, optional sound.
  * Mounts into #widget-pomodoro.
  */
 
 import { get, set } from '../utils/storage.js';
 import { todayKey } from '../utils/time.js';
 
-const WORK_SECS  = 25 * 60;
-const BREAK_SECS = 5 * 60;
-const COUNT_KEY  = 'pomodoro_count';
-const SOUND_KEY  = 'pomodoro_sound';
+const COUNT_KEY    = 'pomodoro_count';
+const SOUND_KEY    = 'pomodoro_sound';
+const SETTINGS_KEY = 'pomodoro_settings';
+
+function loadSettings() {
+  const s = get(SETTINGS_KEY, {});
+  return {
+    workMins:  Math.min(120, Math.max(1, parseInt(s.workMins,  10) || 25)),
+    breakMins: Math.min(120, Math.max(1, parseInt(s.breakMins, 10) || 5)),
+  };
+}
+
+function getWorkSecs()  { return loadSettings().workMins  * 60; }
+function getBreakSecs() { return loadSettings().breakMins * 60; }
 
 let timerState = {
   mode:      'work',   // 'work' | 'break'
-  remaining: WORK_SECS,
+  remaining: getWorkSecs(),
   running:   false,
   interval:  null,
 };
@@ -28,13 +38,29 @@ export function initPomodoro() {
 }
 
 function buildHTML() {
+  const { workMins, breakMins } = loadSettings();
   return `
     <div class="widget-header">
       <span class="widget-icon">🍅</span>
       <h2 class="widget-title">Pomodoro</h2>
+      <button class="pomo-settings-btn" id="pomo-settings-btn" title="Settings" style="background:none;border:none;cursor:pointer;font-size:16px;padding:2px 4px;opacity:0.7;line-height:1;">⚙️</button>
       <button class="pomo-sound-toggle" id="pomo-sound-toggle" title="Toggle sound">
         ${isSoundOn() ? '🔔' : '🔕'}
       </button>
+    </div>
+
+    <div id="pomo-settings-panel" style="display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 4px 4px;border-top:1px solid var(--card-border);margin-bottom:4px;">
+      <label style="display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--text-secondary);">
+        Work (min)
+        <input type="number" id="pomo-work-mins" min="1" max="120" value="${workMins}"
+          style="width:54px;background:transparent;border:1px solid var(--card-border);color:var(--text-primary);border-radius:6px;padding:4px 6px;font-size:13px;">
+      </label>
+      <label style="display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--text-secondary);">
+        Break (min)
+        <input type="number" id="pomo-break-mins" min="1" max="120" value="${breakMins}"
+          style="width:54px;background:transparent;border:1px solid var(--card-border);color:var(--text-primary);border-radius:6px;padding:4px 6px;font-size:13px;">
+      </label>
+      <button class="pomo-btn pomo-btn--main" id="pomo-settings-save" style="padding:6px 14px;font-size:12px;margin-top:13px;">Save</button>
     </div>
 
     <div class="pomo-ring-wrap">
@@ -42,7 +68,7 @@ function buildHTML() {
         <circle class="pomo-ring-track" cx="60" cy="60" r="52"/>
         <circle class="pomo-ring-fill"  cx="60" cy="60" r="52" id="pomo-ring-fill"/>
       </svg>
-      <div class="pomo-time" id="pomo-time">25:00</div>
+      <div class="pomo-time" id="pomo-time">${formatSecs(getWorkSecs())}</div>
     </div>
 
     <div class="pomo-mode" id="pomo-mode">Work</div>
@@ -65,6 +91,8 @@ function attachEvents(container) {
   container.querySelector('#pomo-reset').addEventListener('click', resetTimer);
   container.querySelector('#pomo-skip').addEventListener('click', skipPhase);
   container.querySelector('#pomo-sound-toggle').addEventListener('click', toggleSound);
+  container.querySelector('#pomo-settings-btn').addEventListener('click', toggleSettings);
+  container.querySelector('#pomo-settings-save').addEventListener('click', saveSettings);
 }
 
 function toggleTimer() {
@@ -95,8 +123,8 @@ function pauseTimer() {
 
 function resetTimer() {
   clearInterval(timerState.interval);
-  timerState.running  = false;
-  timerState.remaining = timerState.mode === 'work' ? WORK_SECS : BREAK_SECS;
+  timerState.running   = false;
+  timerState.remaining = timerState.mode === 'work' ? getWorkSecs() : getBreakSecs();
   updateDisplay();
   updateStartBtn();
 }
@@ -133,7 +161,33 @@ function onPhaseComplete() {
 
 function switchMode() {
   timerState.mode = timerState.mode === 'work' ? 'break' : 'work';
-  timerState.remaining = timerState.mode === 'work' ? WORK_SECS : BREAK_SECS;
+  timerState.remaining = timerState.mode === 'work' ? getWorkSecs() : getBreakSecs();
+}
+
+// ── Settings ──────────────────────────────────────────────────────────────────
+
+function toggleSettings() {
+  const panel = document.getElementById('pomo-settings-panel');
+  if (!panel) return;
+  panel.style.display = panel.style.display === 'none' ? 'flex' : 'none';
+}
+
+function saveSettings() {
+  if (timerState.running) pauseTimer();
+
+  const workInput  = document.getElementById('pomo-work-mins');
+  const breakInput = document.getElementById('pomo-break-mins');
+  const workMins   = Math.min(120, Math.max(1, parseInt(workInput.value,  10) || 25));
+  const breakMins  = Math.min(120, Math.max(1, parseInt(breakInput.value, 10) || 5));
+
+  set(SETTINGS_KEY, { workMins, breakMins });
+
+  timerState.remaining = timerState.mode === 'work' ? workMins * 60 : breakMins * 60;
+  updateDisplay();
+  updateStartBtn();
+
+  const panel = document.getElementById('pomo-settings-panel');
+  if (panel) panel.style.display = 'none';
 }
 
 // ── Display ──────────────────────────────────────────────────────────────────
@@ -143,8 +197,8 @@ function updateDisplay() {
   const modeEl = document.getElementById('pomo-mode');
   const fill   = document.getElementById('pomo-ring-fill');
 
-  const total = timerState.mode === 'work' ? WORK_SECS : BREAK_SECS;
-  const elapsed = total - timerState.remaining;
+  const total   = timerState.mode === 'work' ? getWorkSecs() : getBreakSecs();
+  const elapsed  = total - timerState.remaining;
   const progress = elapsed / total;
 
   if (timeEl) timeEl.textContent = formatSecs(timerState.remaining);
